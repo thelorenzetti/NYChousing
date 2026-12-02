@@ -7,7 +7,7 @@ import time
 LIMIT = 200000
 OFFSET = 0
 MAX_TRIES = 5
-# command for setting API key: export "NYC_APP_TOKEN"=7sqHvp70MPG37VowIgPc0j31J
+# command for setting API key: export "NYC_APP_TOKEN"=
 # PLUTO DATASET URL
 pluto_url_csv = 'https://data.cityofnewyork.us/resource/64uk-42ks.csv'
 pluto_url_json = 'https://data.cityofnewyork.us/resource/64uk-42ks.json'
