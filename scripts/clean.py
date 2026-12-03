@@ -20,7 +20,7 @@ import gc
 def clean_hpd(hpd,cleaned_pluto):
 
     cleaned_hpd =  hpd[(hpd['lifecycle'] == 'Building') & (hpd['managementprogram'] == 'PVT')].copy()
-    print(f"Total Rows (before PLUTO filter) cleaned_hpd: {cleaned_hpd.shape[0]}")
+    print(f"Total Rows (before hpd filter) cleaned_hpd: {cleaned_hpd.shape[0]}")
     # convert boro, block and lot to strings
     cleaned_hpd = cleaned_hpd.astype({"boroid":str, "block":str, "lot":str})
 
@@ -31,11 +31,16 @@ def clean_hpd(hpd,cleaned_pluto):
     cleaned_hpd['bbl'] = cleaned_hpd['boroid'] + cleaned_hpd['block'] + cleaned_hpd['lot']
     assert(cleaned_hpd['bbl'].str.len() == 10).all() # make sure bbl matches 10 char or throw an error
 
+    # Convert legalclassa, legalclassb and legalstories to numeric
+    cleaned_hpd['legalclassa'] = pd.to_numeric(cleaned_hpd['legalclassa'], errors='coerce')
+    cleaned_hpd['legalclassb'] = pd.to_numeric(cleaned_hpd['legalclassb'], errors='coerce')
+    cleaned_hpd['legalstories'] = pd.to_numeric(cleaned_hpd['legalstories'], errors='coerce')
+
     # Fix pluto floating point BBL
     # and then check how the tables connect
     mask = cleaned_hpd['bbl'].isin(cleaned_pluto['bbl'])
     cleaned_hpd = cleaned_hpd[mask]
-    print(f"Total Rows (after PLUTO filter) cleaned_hpd: {cleaned_hpd.shape[0]}")
+    print(f"Total Rows (after hpd filter) cleaned_hpd: {cleaned_hpd.shape[0]}")
 
     return cleaned_hpd
 
@@ -95,30 +100,30 @@ def clean_pluto(pluto):
 # Call the cleaning functions
 # call garbage collector because storing all the datasets in memory crashed my laptop
 
-pluto = pd.read_parquet("../data/raw/pluto.parquet")
-cleaned_pluto = clean_pluto(pluto)
-del pluto
-gc.collect()
+# pluto = pd.read_parquet("../data/raw/pluto.parquet")
+# cleaned_pluto = clean_pluto(pluto)
+# del pluto
+# gc.collect()
+# 
+# hpd = pd.read_parquet("../data/raw/hpd.parquet")
+# cleaned_hpd = clean_hpd(hpd,cleaned_pluto)
+# cleaned_hpd.to_parquet("../data/processed/hpd.parquet", index=False)
+# del hpd
+# gc.collect()
 
-hpd = pd.read_parquet("../data/raw/hpd.parquet")
-cleaned_hpd = clean_hpd(hpd,cleaned_pluto)
-cleaned_hpd.to_parquet("../data/processed/hpd.parquet", index=False)
-del hpd
-gc.collect()
+# cleaned_pluto = cleaned_pluto[cleaned_pluto['bbl'].isin(cleaned_hpd['bbl'])]
+# cleaned_pluto.to_parquet("../data/processed/pluto.parquet", index=False)
+# del cleaned_pluto
+# gc.collect()
 
-cleaned_pluto = cleaned_pluto[cleaned_pluto['bbl'].isin(cleaned_hpd['bbl'])]
-cleaned_pluto.to_parquet("../data/processed/pluto.parquet", index=False)
-del cleaned_pluto
-gc.collect()
+# complaints = pd.read_parquet("../data/raw/complaints.parquet")
+# cleaned_complaints = clean_complaints(complaints,cleaned_hpd)
+# cleaned_complaints.to_parquet("../data/processed/complaints.parquet", index=False)
+# del complaints, cleaned_complaints
+# gc.collect()
 
-complaints = pd.read_parquet("../data/raw/complaints.parquet")
-cleaned_complaints = clean_complaints(complaints,cleaned_hpd)
-cleaned_complaints.to_parquet("../data/processed/complaints.parquet", index=False)
-del complaints, cleaned_complaints
-gc.collect()
-
-violations = pd.read_parquet("../data/raw/violations.parquet")
-cleaned_violations = clean_violations(violations,cleaned_hpd)
-cleaned_violations.to_parquet("../data/processed/violations.parquet", index=False)
-del violations, cleaned_violations
-gc.collect()
+# violations = pd.read_parquet("../data/raw/violations.parquet")
+# cleaned_violations = clean_violations(violations,cleaned_hpd)
+# cleaned_violations.to_parquet("../data/processed/violations.parquet", index=False)
+# del violations, cleaned_violations
+# gc.collect()
