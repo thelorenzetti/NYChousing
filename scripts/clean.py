@@ -4,13 +4,14 @@ import gc
 
 # Number of total rows before (cleaned_pluto): 858312
 # Total Number Rows (cleaned_pluto) after cleaning: 858312
-# Total Rows (before PLUTO filter) cleaned_hpd: 362102
-# Total Rows (after PLUTO filter) cleaned_hpd: 351940
+# Total Rows (before hpd filter) cleaned_hpd: 362102
+# Total Rows (after hpd filter) cleaned_hpd: 332830
 # Total Rows before clean (cleaned_complaints): 6428562
 # Total Rows after clean (cleaned_complaints): 6305156
 # Total Rows before (cleaned_violations): 7001366
 # Total Rows after (cleaned_violations): 6916507
 
+# needs update
 # PLUTO kept 100%
 # HPD kept 97.2%
 # Complaints kept 98.1%
@@ -96,6 +97,7 @@ def clean_pluto(pluto):
 
     # make all the yearbuilt == 0 to np.na
     cleaned_pluto['yearbuilt'] = cleaned_pluto['yearbuilt'].replace(0, np.nan)
+    cleaned_pluto.loc[cleaned_pluto['yearbuilt'] < 1800, 'yearbuilt'] = np.nan
 
     assert(cleaned_pluto['bbl'].str.len() == 10).all()
     print(f"Total Number Rows (cleaned_pluto) after cleaning: {cleaned_pluto.shape[0]}")
@@ -108,16 +110,16 @@ def clean_pluto(pluto):
 # Call the cleaning functions
 # call garbage collector because storing all the datasets in memory crashed my laptop
 
-pluto = pd.read_parquet("../data/raw/pluto.parquet")
-cleaned_pluto = clean_pluto(pluto)
-del pluto
-gc.collect()
+# pluto = pd.read_parquet("../data/raw/pluto.parquet")
+# cleaned_pluto = clean_pluto(pluto)
+# del pluto
+# gc.collect()
 
-hpd = pd.read_parquet("../data/raw/hpd.parquet")
-cleaned_hpd = clean_hpd(hpd,cleaned_pluto)
-cleaned_hpd.to_parquet("../data/processed/hpd.parquet", index=False)
-del hpd
-gc.collect()
+# hpd = pd.read_parquet("../data/raw/hpd.parquet")
+# cleaned_hpd = clean_hpd(hpd,cleaned_pluto)
+# cleaned_hpd.to_parquet("../data/processed/hpd.parquet", index=False)
+# del hpd
+# gc.collect()
 
 # cleaned_pluto = cleaned_pluto[cleaned_pluto['bbl'].isin(cleaned_hpd['bbl'])]
 # cleaned_pluto.to_parquet("../data/processed/pluto.parquet", index=False)
