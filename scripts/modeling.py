@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 from itertools import pairwise
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
@@ -80,7 +81,7 @@ def light_gbm_model(train,test):
     X_train['boroid'] = X_train['boroid'].astype(int)
     X_test['boroid'] = X_train['boroid'].astype(int)
 
-    model = LGBMClassifier(class_weight='balanced')
+    model = LGBMClassifier(class_weight='balanced',importance_type='gain')
     model.fit(X_train,Y_train)
 
     risk_scores = model.predict_proba(X_test)[:,1]
@@ -100,16 +101,19 @@ tables = {2021: year_2021, 2022: year_2022, 2023: year_2023, 2024: year_2024, 20
 # create a table of results
 rows = []
 
+gbm_model_2024 = None
 # Loop over pairs
 for train_year, test_year in pairwise([2021,2022,2023,2024,2025]):
     train, test = tables[train_year], tables[test_year]
     
-
     # run models (fun yayay)
     risk_scores_gbm, Y_test_gbm, model_gbm = light_gbm_model(train,test)
     risk_scores_log, Y_test_log, model_log = logistic_regression(train,test)
     baseline_score = test['c_past_12m']
     baseline_labels = test['label']
+
+    if test_year == 2024:
+        gbm_model_2024 = model_gbm
 
     for name,labels,scores in [('Baseline',baseline_labels,baseline_score), ("Logisitc Regression",Y_test_log,risk_scores_log),
                                ("LightGBM",Y_test_gbm,risk_scores_gbm)]:
@@ -124,5 +128,39 @@ for train_year, test_year in pairwise([2021,2022,2023,2024,2025]):
 
 
 results_df = pd.DataFrame(rows)
-results_df.pivot(index='test_year', columns='model', values='PR_AUC')
-results_df.to_csv("../data/processed/model_comparison_table.csv")
+results_df.to_csv("../results/model_comparison_table.csv")
+
+# create the chart for PR-AUC comparison
+prAUC_table = results_df.pivot(index='test_year', columns='model', values='PR_AUC')
+def pr_auc_chart(prAUC_table):
+
+    prAUC_table.plot(marker='o',figsize=(7, 4.5))
+
+    ax = prAUC_table.plot(marker='o', figsize=(7, 4.5))
+    ax.set_title("LightGBM ranks risk best in every test year")
+    ax.set_xlabel("Test year")
+    ax.set_ylabel("PR-AUC (%)")
+    ax.set_xticks(prAUC_table.index)
+    ax.set_ylim(0, 100)
+    ax.legend(title="Model")
+    ax.grid(axis='y', alpha=0.3)
+
+    plt.savefig("../figures/pr_auc_by_year.png", dpi=150, bbox_inches="tight")
+    plt.show()
+
+
+# make the 2024 chart for lightGBM
+def gbm_model_2024_chart():
+    model_series = pd.Series(gbm_model_2024.feature_importances_, index=gbm_model_2024.feature_name_)
+    model_series = model_series.sort_values().tail(10)
+
+    ms = model_series.plot(kind='barh', figsize=(7, 4.5))
+    ms.set_title("Recent complaints are the strongest predictor of Class C violations")
+    ms.set_xlabel("Importance (gain)")
+    ms.set_ylabel("")
+    ms.grid(axis='x',alpha=0.3)
+
+    plt.savefig("../figures/model_series_gain.png", dpi=150, bbox_inches="tight")
+    plt.show()
+
+#gbm_model_2024_chart()

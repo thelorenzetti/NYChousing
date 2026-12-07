@@ -64,6 +64,7 @@ def build_dataset(cutoff,hpd,pluto,violations,complaints):
     # feature: age
     buildings['age'] = cutoff.year - buildings['yearbuilt']
     buildings = buildings[~(buildings['age'] < 0)]
+    buildings = buildings.drop(columns=['yearbuilt'])
     
     return buildings
 
