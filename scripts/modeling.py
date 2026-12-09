@@ -6,6 +6,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import average_precision_score
 from lightgbm import LGBMClassifier
+from matplotlib.patches import Patch
 
 
 def precision_at_k(labels,score,k=500):
@@ -154,13 +155,28 @@ def gbm_model_2024_chart():
     model_series = pd.Series(gbm_model_2024.feature_importances_, index=gbm_model_2024.feature_name_)
     model_series = model_series.sort_values().tail(10)
 
-    ms = model_series.plot(kind='barh', figsize=(7, 4.5))
+    group_colors = {"Complaints": "#d95f02", "Violation history": "#7570b3", "Building": "#1b9e77"}
+
+    def feature_group(name):
+        if "complaint" in name:
+            return "Complaints"
+        if name.startswith("c_past") or name in ("b_counts_12m", "past_viol"):
+            return "Violation history"
+        return "Building"
+
+    colors = [group_colors[feature_group(f)] for f in model_series.index]
+
+    ms = model_series.plot(kind='barh', color=colors, figsize=(7, 4.5))
     ms.set_title("Recent complaints are the strongest predictor of Class C violations")
     ms.set_xlabel("Importance (gain)")
     ms.set_ylabel("")
-    ms.grid(axis='x',alpha=0.3)
+    ms.grid(axis='x', alpha=0.3)
+    ms.legend(handles=[Patch(color=c, label=g) for g, c in group_colors.items()], loc="lower right")
 
-    plt.savefig("../figures/model_series_gain.png", dpi=150, bbox_inches="tight")
+    plt.savefig("../figures/feature_importance_gain.png", dpi=150, bbox_inches="tight")
     plt.show()
 
-#gbm_model_2024_chart()
+
+
+gbm_model_2024_chart()
+
