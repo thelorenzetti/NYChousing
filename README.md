@@ -87,8 +87,8 @@ cd scripts
 | Step | Command | What it does | Time |
 | --- | --- | --- | --- |
 | 1 | `python <downloads.py>` | Downloads the four datasets (2018 onward) to `data/raw/` | <about 1-2 hours> |
-| 2 | `python <02_clean.py>` | Cleans and joins them, saves to `data/processed/` | <minutes> |
-| 3 | `<command>` | Builds feature tables for cutoffs 2021-2025 | <minutes> |
+| 2 | `python <clean.py>` | Cleans and joins them, saves to `data/processed/` | <minutes> |
+| 3 | `python <dataset_building.py>` | Builds feature tables for cutoffs 2021-2025 | <minutes> |
 | 4 | `python <modeling.py>` | Trains and evaluates all models, saves results and charts | <minutes> |
 
 **Memory:** the violations and complaints tables have about 6-7 million rows each. At least
