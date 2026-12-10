@@ -2,21 +2,6 @@ import pandas as pd
 import numpy as np
 import gc
 
-# Number of total rows before (cleaned_pluto): 858312
-# Total Number Rows (cleaned_pluto) after cleaning: 858312
-# Total Rows (before hpd filter) cleaned_hpd: 362102
-# Total Rows (after hpd filter) cleaned_hpd: 332830
-# Total Rows before clean (cleaned_complaints): 6428562
-# Total Rows after clean (cleaned_complaints): 6305156
-# Total Rows before (cleaned_violations): 7001366
-# Total Rows after (cleaned_violations): 6916507
-
-# needs update
-# PLUTO kept 100%
-# HPD kept 97.2%
-# Complaints kept 98.1%
-# Violations kept 98.8%
-
 # clean the hpd dataframe
 def clean_hpd(hpd,cleaned_pluto):
 
@@ -110,30 +95,30 @@ def clean_pluto(pluto):
 # Call the cleaning functions
 # call garbage collector because storing all the datasets in memory crashed my laptop
 
-# pluto = pd.read_parquet("../data/raw/pluto.parquet")
-# cleaned_pluto = clean_pluto(pluto)
-# del pluto
-# gc.collect()
+pluto = pd.read_parquet("../data/raw/pluto.parquet")
+cleaned_pluto = clean_pluto(pluto)
+del pluto
+gc.collect()
 
-# hpd = pd.read_parquet("../data/raw/hpd.parquet")
-# cleaned_hpd = clean_hpd(hpd,cleaned_pluto)
-# cleaned_hpd.to_parquet("../data/processed/hpd.parquet", index=False)
-# del hpd
-# gc.collect()
+hpd = pd.read_parquet("../data/raw/hpd.parquet")
+cleaned_hpd = clean_hpd(hpd,cleaned_pluto)
+cleaned_hpd.to_parquet("../data/processed/hpd.parquet", index=False)
+del hpd
+gc.collect()
 
-# cleaned_pluto = cleaned_pluto[cleaned_pluto['bbl'].isin(cleaned_hpd['bbl'])]
-# cleaned_pluto.to_parquet("../data/processed/pluto.parquet", index=False)
-# del cleaned_pluto
-# gc.collect()
+cleaned_pluto = cleaned_pluto[cleaned_pluto['bbl'].isin(cleaned_hpd['bbl'])]
+cleaned_pluto.to_parquet("../data/processed/pluto.parquet", index=False)
+del cleaned_pluto
+gc.collect()
 
-# complaints = pd.read_parquet("../data/raw/complaints.parquet")
-# cleaned_complaints = clean_complaints(complaints,cleaned_hpd)
-# cleaned_complaints.to_parquet("../data/processed/complaints.parquet", index=False)
-# del complaints, cleaned_complaints
-# gc.collect()
+complaints = pd.read_parquet("../data/raw/complaints.parquet")
+cleaned_complaints = clean_complaints(complaints,cleaned_hpd)
+cleaned_complaints.to_parquet("../data/processed/complaints.parquet", index=False)
+del complaints, cleaned_complaints
+gc.collect()
 
-# violations = pd.read_parquet("../data/raw/violations.parquet")
-# cleaned_violations = clean_violations(violations,cleaned_hpd)
-# cleaned_violations.to_parquet("../data/processed/violations.parquet", index=False)
-# del violations, cleaned_violations
-# gc.collect()
+violations = pd.read_parquet("../data/raw/violations.parquet")
+cleaned_violations = clean_violations(violations,cleaned_hpd)
+cleaned_violations.to_parquet("../data/processed/violations.parquet", index=False)
+del violations, cleaned_violations
+gc.collect()

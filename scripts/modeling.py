@@ -177,6 +177,5 @@ def gbm_model_2024_chart():
     plt.show()
 
 
-
+pr_auc_chart(prAUC_table)
 gbm_model_2024_chart()
-

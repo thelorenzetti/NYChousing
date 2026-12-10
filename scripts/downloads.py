@@ -89,17 +89,17 @@ def download_datasets(cols, limit, offset, order,url_csv,url_json, where=None ):
 
 
 # RUN AND SAVE PLUTO DATASET
-#plutoDF = download_datasets(cols=plutoCols,limit=LIMIT,offset=OFFSET,order=":id",url_csv=pluto_url_csv,url_json=pluto_url_json)
-#plutoDF.to_parquet("../data/raw/pluto.parquet", index=False)
+plutoDF = download_datasets(cols=plutoCols,limit=LIMIT,offset=OFFSET,order=":id",url_csv=pluto_url_csv,url_json=pluto_url_json)
+plutoDF.to_parquet("../data/raw/pluto.parquet", index=False)
 
-# RUN AND SAVE VIOLATIONS DATASET
-# violationsDF = download_datasets(cols=violationsCols,limit=LIMIT,offset=OFFSET,order=":id",url_csv=violations_url_csv,url_json=violations_url_json,where="inspectiondate >= '2018-01-01'")
-# violationsDF.to_parquet("../data/raw/violations.parquet", index=False)
+#RUN AND SAVE VIOLATIONS DATASET
+violationsDF = download_datasets(cols=violationsCols,limit=LIMIT,offset=OFFSET,order=":id",url_csv=violations_url_csv,url_json=violations_url_json,where="inspectiondate >= '2018-01-01'")
+violationsDF.to_parquet("../data/raw/violations.parquet", index=False)
 
-# RUN AND SAVE COMPLAINTS DATASET
-# complaintsDF = download_datasets(cols=complaintsCols,limit=LIMIT,offset=OFFSET,order=":id",url_csv=complaints_url_csv,url_json=complaints_url_json,where="received_date >= '2018-01-01'")
-# complaintsDF.to_parquet("../data/raw/complaints.parquet", index=False)
+#RUN AND SAVE COMPLAINTS DATASET
+complaintsDF = download_datasets(cols=complaintsCols,limit=LIMIT,offset=OFFSET,order=":id",url_csv=complaints_url_csv,url_json=complaints_url_json,where="received_date >= '2018-01-01'")
+complaintsDF.to_parquet("../data/raw/complaints.parquet", index=False)
 
-# RUN AND SAVE HPD BUILDINGS DATASET
-# hpdDF = download_datasets(cols=None,limit=LIMIT,offset=OFFSET,order=":id",url_csv=hpd_url_csv,url_json=hpd_url_json)
-# hpdDF.to_parquet("../data/raw/hpd.parquet",index=False)
+#RUN AND SAVE HPD BUILDINGS DATASET
+hpdDF = download_datasets(cols=None,limit=LIMIT,offset=OFFSET,order=":id",url_csv=hpd_url_csv,url_json=hpd_url_json)
+hpdDF.to_parquet("../data/raw/hpd.parquet",index=False)
