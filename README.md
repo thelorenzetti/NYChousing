@@ -1,6 +1,6 @@
 # Before the Heat Goes Out: Predicting Hazardous Housing Violations in NYC
 
-CS 439 Introduction to Data Science, Fall 2026 · Pedro Lorenzetti (<phl29>)
+CS 439 Introduction to Data Science, Fall 2026 · Pedro Lorenzetti (phl29)
 
 This project predicts which privately owned NYC residential buildings will receive a Class C
 (immediately hazardous) housing code violation in the next 12 months, using public NYC Open Data.
